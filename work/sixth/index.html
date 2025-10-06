@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../../common/css/reset.css">
+  <link rel="stylesheet" href="../../common/css/base.css">
+  <link rel="stylesheet" href="./css/style.css">
+  <title>Document</title>
+</head>
+<body>
+
+  <div class="wrapper" id="wrapper">
+    <button type="button" class="btn search-btn" id="pokemon_search">ポケモンを探す</button>
+  </div>
+
+
+  <script src="../../common/js/jquery.js"></script>
+  <script>
+
+
+  const MAX_POKEMON_ID = 898;
+  const BALL_URL = 'https://pokeapi.co/api/v2/item/4';
+
+  // 「捕まえる」失敗時の画面表示
+  let failHtml =`
+    <p class="text">逃げられてしまった...</p>
+    <button class="btn mt" data-js="reset">戻る</button>
+  `
+
+  // 「ポケモンを探す」後の画面表示
+      $('#pokemon_search').on('click', function() {
+
+      const randomId = Math.floor(Math.random() * MAX_POKEMON_ID) + 1;
+      const pokemonUrl = `https://pokeapi.co/api/v2/pokemon/${randomId}`;
+      $.ajax({
+        url: pokemonUrl,
+        method: 'GET'
+      }).done(function(res) {
+        let speciesUrl = res.species.url;
+        $.ajax({
+            url: speciesUrl,
+            method: 'GET'
+          }).done(function(speciesRes) {
+            let japaneseName = speciesRes.names.find(n => n.language.name === 'ja').name;
+
+        encountHtml = `
+          <p class="name">${japaneseName}</p>
+          <div><img class="img" src="${res.sprites.front_default}" alt=""></div>
+          <div>
+            <button class="btn" id="catch">捕まえる</button>
+            <button class="btn" data-js="reset">逃げる</button>
+          </div>
+        `;
+        $('#wrapper').html(encountHtml);
+      });
+    });
+  });
+
+
+  $(document).on('click', '#catch', function(){
+  if (Math.random() < 0.5) {
+    $.ajax({
+      url: BALL_URL,
+      method: 'GET'
+    }).done(function(ballRes){
+      let ballImageUrl = ballRes.sprites.default;
+      let doneHtml = `
+        <p class="name">ゲットしました</p>
+        <div><img class="img" src="${ballImageUrl}" alt="モンスターボール"></div>
+        <button class="btn" data-js="reset">戻る</button>
+      `;
+      $('#wrapper').html(doneHtml);
+    });
+  } else {
+    $('#wrapper').html(failHtml);
+  }
+});
+
+
+$(document).on('click', '[data-js="reset"]', function() {
+  location.reload();
+});
+
+
+
+
+
+
+  </script>
+</body>
+</html>
